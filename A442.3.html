@@ -1,0 +1,176 @@
+import { Authenticated, Unauthenticated, useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
+import { SignInForm } from "./SignInForm";
+import { SignOutButton } from "./SignOutButton";
+import { Toaster } from "sonner";
+import { PdfUpload } from "./components/PdfUpload";
+import { PdfList } from "./components/PdfList";
+import { QuestionInterface } from "./components/QuestionInterface";
+import { useState } from "react";
+import { Id } from "../convex/_generated/dataModel";
+
+export default function App() {
+  const [selectedPdfId, setSelectedPdfId] = useState<Id<"pdfs"> | null>(null);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-50 glass border-b border-white/20 shadow-soft">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-3 animate-slide-in">
+              <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-medium">
+                <span className="text-white font-bold text-lg">SM</span>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gradient">StudyMate</h1>
+                <p className="text-xs text-gray-500 -mt-1">AI Study Companion</p>
+              </div>
+            </div>
+            <Authenticated>
+              <SignOutButton />
+            </Authenticated>
+          </div>
+        </div>
+      </header>
+      
+      <main className="flex-1">
+        <Content selectedPdfId={selectedPdfId} setSelectedPdfId={setSelectedPdfId} />
+      </main>
+      
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+function Content({ selectedPdfId, setSelectedPdfId }: {
+  selectedPdfId: Id<"pdfs"> | null;
+  setSelectedPdfId: (id: Id<"pdfs"> | null) => void;
+}) {
+  const loggedInUser = useQuery(api.auth.loggedInUser);
+
+  if (loggedInUser === undefined) {
+    return (
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <div className="text-center animate-fade-in">
+          <div className="w-12 h-12 spinner mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your study space...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <Unauthenticated>
+        <div className="text-center py-20 animate-fade-in">
+          <div className="w-20 h-20 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-strong">
+            <span className="text-white font-bold text-2xl">SM</span>
+          </div>
+          <h1 className="text-5xl font-bold text-gray-900 mb-4">
+            Welcome to <span className="text-gradient">StudyMate</span>
+          </h1>
+          <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+            Transform your PDF documents into interactive study sessions with AI-powered insights and personalized tutoring
+          </p>
+          
+          <div className="grid md:grid-cols-3 gap-8 mb-12 max-w-4xl mx-auto">
+            <div className="text-center p-6 glass rounded-2xl shadow-soft">
+              <div className="w-12 h-12 gradient-accent rounded-xl mx-auto mb-4 flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Upload PDFs</h3>
+              <p className="text-gray-600 text-sm">Easily upload your study materials and documents</p>
+            </div>
+            
+            <div className="text-center p-6 glass rounded-2xl shadow-soft">
+              <div className="w-12 h-12 gradient-primary rounded-xl mx-auto mb-4 flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Ask Questions</h3>
+              <p className="text-gray-600 text-sm">Get instant answers about your documents</p>
+            </div>
+            
+            <div className="text-center p-6 glass rounded-2xl shadow-soft">
+              <div className="w-12 h-12 gradient-secondary rounded-xl mx-auto mb-4 flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Learn Smarter</h3>
+              <p className="text-gray-600 text-sm">AI-powered insights to enhance your understanding</p>
+            </div>
+          </div>
+          
+          <div className="max-w-md mx-auto">
+            <SignInForm />
+          </div>
+        </div>
+      </Unauthenticated>
+
+      <Authenticated>
+        <div className="mb-12 animate-fade-in">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 mb-3">
+              Welcome back, <span className="text-gradient">{loggedInUser?.email?.split('@')[0]}</span>! 👋
+            </h1>
+            <p className="text-lg text-gray-600">Ready to dive into your studies? Upload PDFs and start learning with AI assistance.</p>
+          </div>
+        </div>
+
+        {!selectedPdfId ? (
+          <div className="grid lg:grid-cols-2 gap-8 animate-fade-in">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-8 h-8 gradient-accent rounded-lg flex items-center justify-center">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">Upload New PDF</h2>
+              </div>
+              <PdfUpload />
+            </div>
+            
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">Your Study Library</h2>
+              </div>
+              <PdfList onSelectPdf={setSelectedPdfId} />
+            </div>
+          </div>
+        ) : (
+          <div className="animate-fade-in">
+            <button
+              onClick={() => setSelectedPdfId(null)}
+              className="mb-8 flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors group"
+            >
+              <svg className="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to Library
+            </button>
+            <QuestionInterface pdfId={selectedPdfId} />
+          </div>
+        )}
+      </Authenticated>
+    </div>
+  );
+}
